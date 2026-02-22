@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Viewer from '@/components/Viewer';
@@ -9,7 +9,6 @@ interface Scan {
   id: string;
   name: string;
   format: string;
-  storagePath: string;
   sliceCount: number | null;
   createdAt: string;
 }
@@ -21,11 +20,7 @@ export default function ViewerPage() {
   const [scan, setScan] = useState<Scan | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchScan();
-  }, [scanId]);
-
-  const fetchScan = async () => {
+  const fetchScan = useCallback(async () => {
     try {
       const response = await fetch(`/api/scans/${scanId}`);
       if (!response.ok) {
@@ -38,7 +33,11 @@ export default function ViewerPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [scanId]);
+
+  useEffect(() => {
+    fetchScan();
+  }, [fetchScan]);
 
 
   const formatDate = (dateString: string) => {

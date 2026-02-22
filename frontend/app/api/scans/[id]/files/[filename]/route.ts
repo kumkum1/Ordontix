@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'fs/promises';
-import { join } from 'path';
 import { prisma } from '@/lib/prisma';
+import { join } from 'path';
+import { resolveScanStorageDir } from '@/lib/storage-path';
 
 export async function OPTIONS() {
   return new NextResponse(null, {
@@ -15,7 +16,7 @@ export async function OPTIONS() {
 }
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: { id: string; filename: string } }
 ) {
   try {
@@ -41,7 +42,7 @@ export async function GET(
       );
     }
 
-    const fullStoragePath = join(process.cwd(), scan.storagePath, decodedFilename);
+    const fullStoragePath = join(resolveScanStorageDir(scan.storagePath), decodedFilename);
     
     // Read the DICOM file
     const fileBuffer = await readFile(fullStoragePath);
@@ -65,4 +66,3 @@ export async function GET(
     );
   }
 }
-

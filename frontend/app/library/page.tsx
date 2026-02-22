@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 
 interface Scan {
@@ -13,16 +12,11 @@ interface Scan {
 }
 
 export default function LibraryPage() {
-  const router = useRouter();
   const [scans, setScans] = useState<Scan[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    fetchScans();
-  }, [search]);
-
-  const fetchScans = async () => {
+  const fetchScans = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -46,7 +40,11 @@ export default function LibraryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search]);
+
+  useEffect(() => {
+    fetchScans();
+  }, [fetchScans]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -134,5 +132,3 @@ export default function LibraryPage() {
     </div>
   );
 }
-
-

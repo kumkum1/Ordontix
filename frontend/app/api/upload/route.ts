@@ -4,6 +4,7 @@ import { join } from 'path';
 import { prisma } from '@/lib/prisma';
 import { v4 as uuidv4 } from 'uuid';
 import { unzip } from 'unzipit';
+import { getScanStoragePathForDb, resolveScanStorageDir } from '@/lib/storage-path';
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,15 +23,14 @@ export async function POST(request: NextRequest) {
     // Create scan record
     const scanId = uuidv4();
     const scanName = files[0].name.replace(/\.[^/.]+$/, '') || `Scan_${Date.now()}`;
-    const storagePath = `storage/scans/${scanId}`;
-    const fullStoragePath = join(process.cwd(), storagePath);
+    const storagePath = getScanStoragePathForDb(scanId);
+    const fullStoragePath = resolveScanStorageDir(storagePath);
 
     console.log('Storage path:', fullStoragePath);
 
     // Create storage directory
     await mkdir(fullStoragePath, { recursive: true });
 
-    let dicomFiles: File[] = [];
     let sliceCount = 0;
 
     // Handle zip files or individual DICOM files
@@ -74,7 +74,6 @@ export async function POST(request: NextRequest) {
         const arrayBuffer = await file.arrayBuffer();
         const filePath = join(fullStoragePath, file.name);
         await writeFile(filePath, Buffer.from(arrayBuffer));
-        dicomFiles.push(file);
         sliceCount++;
         console.log('Saved DICOM:', file.name);
       } else {
@@ -118,4 +117,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-

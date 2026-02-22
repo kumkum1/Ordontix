@@ -1,0 +1,36 @@
+# Project requirements (frontend + backend)
+# Note: This repository uses Node.js/npm for both frontend and backend API code.
+
+# System requirements
+node>=18
+npm>=9
+postgresql>=14
+
+# Frontend runtime (UI/viewer)
+next==14.2.0
+react==18.3.0
+react-dom==18.3.0
+cornerstone-core==2.6.1
+cornerstone-wado-image-loader==4.1.2
+dicom-parser==1.8.21
+
+# Backend API runtime (Next.js route handlers)
+@prisma/client==5.19.0
+uuid==10.0.0
+unzipit==1.4.3
+
+# Build/tooling
+typescript==5.5.0
+prisma==5.19.0
+tailwindcss==3.4.0
+postcss==8.4.0
+autoprefixer==10.4.0
+eslint==8.57.0
+eslint-config-next==14.2.0
+@types/cornerstone-core==2.3.3
+@types/node==20.14.0
+@types/react==18.3.0
+@types/react-dom==18.3.0
+
+# Python backend packages
+# none

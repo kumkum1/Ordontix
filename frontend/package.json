@@ -22,6 +22,7 @@
     "uuid": "^10.0.0"
   },
   "devDependencies": {
+    "@types/cornerstone-core": "^2.3.3",
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
@@ -31,7 +32,6 @@
     "postcss": "^8.4.0",
     "prisma": "^5.19.0",
     "tailwindcss": "^3.4.0",
-    "tsx": "^4.16.0",
     "typescript": "^5.5.0"
   }
 }

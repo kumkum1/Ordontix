@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readdir, readFile } from 'fs/promises';
-import { join } from 'path';
+import { readdir } from 'fs/promises';
 import { prisma } from '@/lib/prisma';
+import { resolveScanStorageDir } from '@/lib/storage-path';
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
@@ -19,10 +19,11 @@ export async function GET(
       );
     }
 
-    const fullStoragePath = join(process.cwd(), scan.storagePath);
+    const fullStoragePath = resolveScanStorageDir(scan.storagePath);
     
     // Get list of DICOM files
     const files = await readdir(fullStoragePath);
+
     const dicomFiles = files
       .filter((f) => {
         // Skip macOS metadata files
@@ -52,5 +53,3 @@ export async function GET(
     );
   }
 }
-
-

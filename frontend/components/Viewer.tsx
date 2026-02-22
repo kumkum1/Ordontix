@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 
 // Dynamically import cornerstone libraries only on client side
 let cornerstoneModule: any;
-let cornerstoneWADOImageLoaderModule: any;
-let dicomParserModule: any;
 
 // Configure WADO Image Loader
 let loaderInitialized = false;
@@ -20,8 +18,6 @@ const initializeLoaders = async () => {
     const dicomParser = await import('dicom-parser');
     
     cornerstoneModule = cornerstone;
-    cornerstoneWADOImageLoaderModule = cornerstoneWADOImageLoader;
-    dicomParserModule = dicomParser;
     
     cornerstoneWADOImageLoader.default.external.cornerstone = cornerstone.default;
     cornerstoneWADOImageLoader.default.external.dicomParser = dicomParser.default;
@@ -70,11 +66,9 @@ export default function Viewer({
 }: ViewerProps) {
   const LABEL_OPTIONS = ['teeth', 'root', 'maracdilar nerve', 'jaw', 'sinus'] as const;
   const canvasRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
   const [currentSlice, setCurrentSlice] = useState(0);
   const [totalSlices, setTotalSlices] = useState(sliceCount || 0);
   const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [imageIds, setImageIds] = useState<string[]>([]);
@@ -84,7 +78,6 @@ export default function Viewer({
   const [propagateAcrossSlices, setPropagateAcrossSlices] = useState(true);
   const [sliceAnnotations, setSliceAnnotations] = useState<Record<number, AnnotationPoint[]>>({});
   const [globalAnnotations, setGlobalAnnotations] = useState<AnnotationPoint[]>([]);
-  const [cinePlaying, setCinePlaying] = useState(false);
   const [isDrawingBox, setIsDrawingBox] = useState(false);
   const [boxStart, setBoxStart] = useState<{ x: number; y: number } | null>(null);
   const [boxDraft, setBoxDraft] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
@@ -258,18 +251,6 @@ export default function Viewer({
     return () => element.removeEventListener('wheel', handleWheel);
   }, [currentSlice, totalSlices]);
 
-  useEffect(() => {
-    if (!cinePlaying || totalSlices <= 1) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
-      setCurrentSlice((prev) => (prev + 1) % totalSlices);
-    }, 120);
-
-    return () => window.clearInterval(intervalId);
-  }, [cinePlaying, totalSlices]);
-
   const saveAnnotation = (annotation: AnnotationPoint) => {
     if (propagateAcrossSlices) {
       setGlobalAnnotations((prev) => [...prev, annotation]);
@@ -429,7 +410,6 @@ export default function Viewer({
   };
 
   const currentSliceAnnotations = sliceAnnotations[currentSlice] || [];
-  const totalSliceAnnotations = Object.values(sliceAnnotations).reduce((sum, points) => sum + points.length, 0);
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full bg-gray-100">
@@ -443,7 +423,6 @@ export default function Viewer({
       {/* Viewer Canvas */}
       <div
         className={`flex-1 relative overflow-hidden ${annotationMode ? 'cursor-crosshair' : ''}`}
-        ref={overlayRef}
         onClick={handleViewerClick}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
@@ -466,7 +445,7 @@ export default function Viewer({
           style={{ 
             width: '100%', 
             height: '100%',
-            transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)`,
+            transform: `scale(${zoom})`,
             transformOrigin: 'center center',
           }}
         />
@@ -676,13 +655,6 @@ export default function Viewer({
             title="Toggle annotation scope"
           >
             {propagateAcrossSlices ? 'All Slices' : 'This Slice'}
-          </button>
-          <button
-            onClick={() => setCinePlaying((prev) => !prev)}
-            className="bg-black bg-opacity-70 text-white px-4 py-2 rounded hover:bg-opacity-90 text-sm"
-            title="Toggle cine playback"
-          >
-            {cinePlaying ? 'Stop Cine' : 'Play Cine'}
           </button>
           <button
             onClick={clearCurrentSliceAnnotations}

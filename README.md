@@ -7,9 +7,7 @@ A simple Next.js web application for viewing 3D CBCT scans in DICOM format. **Vi
 - Next.js 14 (App Router)
 - TypeScript
 - Tailwind CSS
-- CornerstoneJS (medical imaging viewer)
 - PostgreSQL + Prisma
-- Local filesystem storage
 
 ## Setup
 
@@ -22,12 +20,13 @@ A simple Next.js web application for viewing 3D CBCT scans in DICOM format. **Vi
 
 1. Install dependencies:
 ```bash
+cd frontend
 npm install
 ```
 
 2. Set up environment variables:
 ```bash
-# Create .env file
+# Create frontend/.env file
 DATABASE_URL="postgresql://user:password@localhost:5432/cbct_scans?schema=public"
 ```
 
@@ -44,4 +43,8 @@ npm run dev
 
 6. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Repository Layout
 
+- `frontend/` - Next.js app, API routes, Prisma schema, and TypeScript code
+- `backend/storage/` - runtime scan file storage
+- `data/` - sample data assets
